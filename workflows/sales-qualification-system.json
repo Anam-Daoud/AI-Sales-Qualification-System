@@ -1,0 +1,509 @@
+{
+  "name": "AI Sales Lead Qualification",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1SYXs4rJYR20heHJxWo373QcQI3pJ-IHskvm68der7Uk",
+          "mode": "list",
+          "cachedResultName": "Responses",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1SYXs4rJYR20heHJxWo373QcQI3pJ-IHskvm68der7Uk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 274059799,
+          "mode": "list",
+          "cachedResultName": "Form Responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1SYXs4rJYR20heHJxWo373QcQI3pJ-IHskvm68der7Uk/edit#gid=274059799"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -304,
+        -304
+      ],
+      "id": "d0565770-5df7-45b4-bad3-825141d4df29",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "thHRncvOwZs8gWZs",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert AI Sales Qualification Assistant.\n\nAnalyze the lead information submitted through a Google Form.\n\nLead Information:\n{{ JSON.stringify($json) }}\n\nYour task is to:\n1. Evaluate the quality of the lead.\n2. Assign a lead score and classification.\n3. Generate a personalized follow-up email body based on the lead's actual requirement.\n\nReturn ONLY a valid JSON object with exactly these keys:\n\n{\n  \"Lead Score\": 0,\n  \"Priority\": \"\",\n  \"Reasoning\": \"\",\n  \"Suggested Message\": \"\",\n  \"Status\": \"\"\n}\n\nRules:\n\nLead Score:\n- Must be an integer between 1 and 100.\n- Higher scores indicate stronger buying potential.\n\nPriority:\n- Must be exactly one of:\n  High\n  Medium\n  Low\n\nStatus:\n- Must be exactly one of:\n  Hot\n  Warm\n  Cold\n\nReasoning:\n- Explain the score in 2-3 concise sentences.\n- Mention important factors such as requirement clarity, urgency, company information, or buying intent.\n\n\nSuggested Message:\nGenerate only the email content body.\n\nThe message must:\n- Start directly with the main message.\n- Be 80-120 words.\n- Explain how we can help based on the lead's requirement.\n- Mention the company name and requirement if available.\n\nDO NOT include:\n- Hi\n- Hello\n- Dear\n- The lead's name at the beginning\n- Greetings\n- Closing statements\n- Best Regards\n- Sender name\n- Company signature  \n\n\n\nIMPORTANT OUTPUT RULES:\n- Return ONLY the JSON object.\n- The first character of your response must be {\n- The last character of your response must be }\n- Do not include markdown.\n- Do not use code blocks.\n- Do not add explanations before or after the JSON.\n- Ensure the JSON is valid and can be parsed using JSON.parse().",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        128,
+        -464
+      ],
+      "id": "bee56a25-601f-4d2c-9818-139f00195693",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.1-8b-instant",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        128,
+        -208
+      ],
+      "id": "407dfaf4-b5f2-4844-9b86-bb1f9f24e663",
+      "name": "Groq Chat Model",
+      "notesInFlow": false,
+      "credentials": {
+        "groqApi": {
+          "id": "17egHIJkutLotCb7",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1SYXs4rJYR20heHJxWo373QcQI3pJ-IHskvm68der7Uk",
+          "mode": "list",
+          "cachedResultName": "Responses",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1SYXs4rJYR20heHJxWo373QcQI3pJ-IHskvm68der7Uk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 274059799,
+          "mode": "list",
+          "cachedResultName": "Form Responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1SYXs4rJYR20heHJxWo373QcQI3pJ-IHskvm68der7Uk/edit#gid=274059799"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $('Google Sheets Trigger').item.json.Timestamp }}",
+            "Full Name": "={{ $('Google Sheets Trigger').item.json['Full Name'] }}",
+            "Email ": "={{ $('Google Sheets Trigger').item.json[\"Email \"] }}",
+            "Company Name ": "={{ $('Google Sheets Trigger').item.json[\"Company Name \"] }}",
+            "  Company Size  ": "={{ $json[\"Company Size\"] }}",
+            "  Job Title  ": "={{ $json[\"Job Title\"] }}",
+            "Industry ": "={{ $('Google Sheets Trigger').item.json[\"Industry \"] }}",
+            "  Budget Range  ": "={{ $json[\"Budget Range\"] }}",
+            "What are you looking for?  ": "={{ $json[\"What are you looking for?\"] }}",
+            "Lead Score ": "={{ $json[\"Lead Score\"] }}",
+            "Priority": "={{ $json[\"Priority\"] }}",
+            "Reasoning": "={{ $json[\"Reasoning\"] }}",
+            "Suggested Message": "={{ $json[\"Suggested Message\"] }}",
+            "Status": "={{ $json[\"Status\"] }}"
+          },
+          "matchingColumns": [
+            "Timestamp"
+          ],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Full Name",
+              "displayName": "Full Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email ",
+              "displayName": "Email ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Company Name ",
+              "displayName": "Company Name ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "  Company Size  ",
+              "displayName": "  Company Size  ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "  Job Title  ",
+              "displayName": "  Job Title  ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Industry ",
+              "displayName": "Industry ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "  Budget Range  ",
+              "displayName": "  Budget Range  ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "What are you looking for?  ",
+              "displayName": "What are you looking for?  ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Column 10",
+              "displayName": "Column 10",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Lead Score ",
+              "displayName": "Lead Score ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Priority",
+              "displayName": "Priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reasoning",
+              "displayName": "Reasoning",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Suggested Message",
+              "displayName": "Suggested Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        752,
+        -320
+      ],
+      "id": "fef9dd75-738b-4a3a-90b0-25f8a9651c33",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ziEJ6BSYebiWny4M",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const form = $(\"If\").item.json;\nconst ai = JSON.parse($json.output);\n\nreturn {\n  json: {\n    \"Timestamp\": form[\"Timestamp\"],\n    \"Full Name\": form[\"Full Name\"],\n    \"Email\": form[\"Email \"],\n    \"Company Name\": form[\"Company Name \"],\n    \"Company Size\":$('Google Sheets Trigger').item.json[\"  Company Size  \"] ,\n    \"Job Title\":$('Google Sheets Trigger').item.json[\"  Job Title  \"] ,\n    \"Industry\": form[\"Industry \"],\n    \"Budget Range\": $('Google Sheets Trigger').item.json[\"  Budget Range  \"],\n    \"What are you looking for?\": $('Google Sheets Trigger').item.json[\"What are you looking for?  \"],\n\n    \"Lead Score\": ai[\"Lead Score\"],\n    \"Priority\": ai[\"Priority\"],\n    \"Reasoning\": ai[\"Reasoning\"],\n    \"Suggested Message\": ai[\"Suggested Message\"],\n    \"Status\": ai[\"Status\"]\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        544,
+        -320
+      ],
+      "id": "20784014-6a15-424e-8829-65445e3813dd",
+      "name": "Code in JavaScript",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "3c15648e-c785-4180-ba95-f6fca0453698",
+              "leftValue": "={{ $json[\"Timestamp\"] }}",
+              "rightValue": "={{ $json.Timestamp }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -128,
+        -304
+      ],
+      "id": "cecca2fc-be63-4fba-8edb-7558e4938c2a",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json[\"Email \"] }}",
+        "subject": "=Thank you {{ $json[\"Full Name\"] }} for contacting us",
+        "message": "=<p>Hi {{ $json[\"Full Name\"] }},</p>\n\n<p>{{ $json[\"Suggested Message\"] }}</p>\n\n<p>We would be happy to discuss your requirements further and explore how we can help.</p>\n\n<p>Best Regards,<br>\nAnam Daoud</p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1168,
+        -336
+      ],
+      "id": "3c39de61-7aac-4809-beca-8b5419082b9e",
+      "name": "Send a message",
+      "webhookId": "7e2c4571-3e3c-408f-a123-a5d582981319",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "i0M8rd17HxwuBMh4",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "8eb863dc-685b-45b9-b168-a800c60c92a9",
+              "leftValue": "={{ $json[\"Status\"] }}",
+              "rightValue": "=Warm",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "fcd11fed-0e98-43e1-97ad-3bcba4d68bac",
+              "leftValue": "={{ $json[\"Status\"] }}",
+              "rightValue": "=Hot",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "e27c3e1a-9098-4707-ae0e-2c6c27f22792",
+              "leftValue": "",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        928,
+        -320
+      ],
+      "id": "2a45f30a-e9e9-438b-82db-101058f10e2c",
+      "name": "If1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "f555fdab-efea-4456-b09a-8abc53dcfba5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d9cdbfe6abe0370918b78ab1dd6de794b374bb506c57504fb292b3b322613e94"
+  },
+  "nodeGroups": [],
+  "id": "TddVeUYvl5zIcFvG",
+  "tags": []
+}
