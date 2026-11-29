@@ -45,11 +45,15 @@ This project automates the lead qualification process by connecting Google Sheet
 
 ## Automation Output
 
-### Output 1
-![Automation Output 1](screenshots/automation-output1.png)
+### Output 1: Google Sheets Lead Record
+Automatically processes the lead information and updates the corresponding Google Sheets record with the AI-generated qualification results.
 
-### Output 2
-![Automation Output 2](screenshots/automation-output2.png)
+![Google Sheets Output](screenshots/automation-output1.png)
+
+### Output 2: Automated Email Communication
+Sends an automated email through Gmail based on the lead qualification results and configured workflow conditions.
+
+![Gmail Output](screenshots/automation-output2.png)
 
 ## Setup Instructions
 
