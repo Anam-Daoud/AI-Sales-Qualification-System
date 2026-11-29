@@ -43,9 +43,13 @@ This project automates the lead qualification process by connecting Google Sheet
 
 ![AI Qualification](screenshots/ai-qualification.png)
 
-### Automation Output
+## Automation Output
 
-![Automation Output](screenshots/automation-output.png)
+### Output 1
+![Automation Output 1](screenshots/automation-output1.png)
+
+### Output 2
+![Automation Output 2](screenshots/automation-output2.png)
 
 ## Setup Instructions
 
